@@ -111,7 +111,10 @@ Following CONTRIBUTING.md §5:
    framebuffer, USB and buttons. No storage node.
 4. The owner's decision on unlocking the bootloader, which wipes `userdata`.
 5. RAM-only first light with `fastboot boot`, if this bootloader allows it.
-6. A read-only backup of the modem and calibration partitions before any
-   radio or storage work.
+6. A read-only backup of every partition except `userdata` and `super`
+   (CONTRIBUTING.md §3.3), before anything is flashed. A locked phone cannot
+   give it without root, so it needs step 5's RAM boot with the storage guard
+   shown to hold. It belongs after stock's first boot following the unlock,
+   because that boot rewrites the modem's state.
 7. A CONTRIBUTING.md §3.1 entry, in its own pull request, before any slot B
    write.
