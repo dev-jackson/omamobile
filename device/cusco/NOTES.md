@@ -56,8 +56,10 @@ What this means for the port:
   guard's `UFS_RW_LUNS` would have to name `sde` and `sdf`. `sde` also holds
   `persist`, `modemst*` and `devinfo`, so the guard has to be shown to keep
   those read-only here before any storage write.
-- [I] The shared init treats `sda` as the main LUN. Whether it finds
-  `userdata` on `sde` has not been checked.
+- [V] The shared init looks for `userdata` only under `/sys/block/sda`
+  (`initramfs/init`, the hand-over to Arch), so it would not find this
+  phone's root on `sde`. `UFS_RW_LUNS` covers the guard, not that lookup. It
+  has to change before an install, not before a RAM-only first light.
 - **`userdata` has no slot suffix.** Installing there erases Android's data,
   though stock's slot A partitions stay.
 - Slot flags live in the GPT on Qualcomm A/B phones. This phone has no
