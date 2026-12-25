@@ -67,8 +67,10 @@ Five readings in 24 seconds, on a charger, two minutes after Android:
 | Current | 480 to 498 mA | 493 mA |
 | Temperature | 35.0 C | 35.0 C |
 
-The gate passes, at a full battery only. The ADSP stayed up until the planned
-restart, about 90 seconds. Ten minutes, as the runbook asks, are not tested.
+The gate passes, at a full battery only. A second run read the battery every
+30 seconds for ten and a half minutes: the ADSP stayed up at 35.0 C, and the
+state went from `Charging` to `Full` with 0 mA. The ADSP ends the charge on its
+own.
 
 ## Open questions
 
