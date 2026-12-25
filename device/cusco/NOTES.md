@@ -2,7 +2,7 @@
 # Motorola Edge 50 Fusion (cusco) bring-up notes
 
 Notes from one retail Motorola Edge 50 Fusion, newest first: bring-up from RAM
-up to the GPU and the panel, and before it the stock facts read over adb
+up to the panel and the battery, and before it the stock facts read over adb
 without root. No partition has been flashed. Unlocking the bootloader wiped
 `userdata`, as it always does. Captures (`getprop`, the partition map,
 `/proc`, `lsmod`) stay off the repository; the facts from them are quoted
@@ -10,7 +10,7 @@ here, without serial numbers, the IMEI or MAC addresses.
 
 [V] = read from the phone or from source. [I] = inference, still to check.
 
-## 2026-12-24 and 25: from USB to the panel, all from RAM
+## 2026-12-24 and 25: from USB to the battery, all from RAM
 
 Everything below ran from RAM with `fastboot boot`. No partition was written.
 After each session the phone went back to stock Android on slot A. Plans:
@@ -26,6 +26,8 @@ After each session the phone went back to stock Android on slot A. Plans:
 | CPU speed | 691-1804 and 691-2208 MHz from the EPSS factory table |
 | GPU | Adreno 710, 295-600 MHz |
 | Display | 1080x2400 at 120 Hz, brightness, DPMS |
+| Battery | level, voltage, current, temperature and state, read through the ADSP; tested at 100 % only |
+| USB-C | the port reports its partner and role; USB comes back after the cable is unplugged |
 | Omamobile | the desktop runs from RAM, drawn by the GPU |
 
 - [V] The panel is the Tianma one, `tm_vtdr6115`.
@@ -42,12 +44,20 @@ After each session the phone went back to stock Android on slot A. Plans:
 - [V] Load the second kernel away from `0x82a00000`, the Wi-Fi firmware's
   region: `kexec --mem-min=0xc0000000`.
 - [V] USB only comes back after the cable is unplugged when the Type-C port is
-  described and the USB block may suspend ([plan](BATTERY-PLAN.md)). No Wi-Fi,
-  sound or modem yet. Starting the ADSP for the battery drops USB until a script
-  power-cycles it.
+  described and the USB block may suspend ([plan](BATTERY-PLAN.md)).
+- [V] Starting the ADSP for the battery drops USB until a script changes the
+  USB role.
+- No Wi-Fi, Bluetooth, sound or modem yet.
 
-The kernel work is sorted into three stacked branches: board, GPU and
-display. The results above are from the bring-up branch they were made from.
+The kernel work is in four stacked branches of dev-jackson/linux-omamobile:
+[board](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/01-board),
+[GPU](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/02-gpu),
+[display](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/03-display) and
+[battery](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/04-battery).
+They are for reading and testing: not signed off, and `dtbs_check` still asks
+for the USB PHY supplies and for the power domains of the DPU and the RSC.
+The display and battery branches ran on the phone. UFS was read with an earlier
+bring-up branch, not with these.
 
 ## 2026-12-24: RAM-only first light
 
@@ -192,8 +202,8 @@ Following CONTRIBUTING.md §5:
 2. Done: a minimal device tree, the owner's unlock and a RAM-only first light.
 3. Done, from RAM: USB, buttons, UFS read-only, touch, CPU speed, GPU and the
    display.
-4. The battery level reads through the ADSP ([plan](BATTERY-PLAN.md)). USB has to
-   survive that start. Then Wi-Fi and Bluetooth.
+4. Done, from RAM: the battery and the Type-C port ([plan](BATTERY-PLAN.md)).
+   Next: Wi-Fi, then Bluetooth.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.

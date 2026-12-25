@@ -2,9 +2,9 @@
 # Battery plan (cusco / SM6450, PM7250B through the ADSP)
 
 Status (2026-12-25): **Linux reads the battery through the ADSP**, from RAM.
-The USB link drops when the ADSP starts; a full power cycle of the USB block
-brings it back, from a script for now. The owner allowed one step: start the ADSP with its
-stock firmware, only to read the battery.
+The USB link drops when the ADSP starts, and a script brings it back for now.
+The owner allowed two steps: start the ADSP with its stock firmware to read the
+battery, and let UCSI reset the Type-C port.
 
 Goal: level, voltage, current, temperature and charging state in
 `/sys/class/power_supply`. Charge control is not part of this plan.
@@ -32,7 +32,8 @@ Goal: level, voltage, current, temperature and charging state in
 ## Design
 
 - `qcom_q6v5_pas` starts the ADSP; GLINK over SMEM carries `pmic_glink`;
-  `qcom_battmgr` exposes the battery. All three are mainline drivers.
+  `qcom_battmgr` exposes the battery and `ucsi_glink` the Type-C port. All are
+  mainline drivers.
 - The device tree adds the IPCC, SMP2P, the ADSP and the `pmic-glink` node.
 - One change per boot: the mailbox first, then the ADSP, then the battery.
 
@@ -87,8 +88,7 @@ Unplugged, the battery reported `Discharging` at about 449 mA, from 4453 to
 - `qrtr` logs `failed to announce new service` once when the ADSP starts. The
   battery works in spite of it.
 - [V] USB drops about half a second after the ADSP starts. [I] It resets the
-  Type-C port. To bring it back: write `disconnect` to the gadget's
-  `soft_connect`, let `dwc3` suspend through runtime PM, resume it and write
-  `connect`. `soft_connect` alone is not enough. This belongs in the kernel.
-  Do not unbind `dwc3-qcom` in that state: it hung.
-- Readings below 100 %.
+  Type-C port. `soft_connect` alone does not bring it back; the role change
+  above does, and so does suspending `dwc3` while disconnected. The boot has to
+  do it without a script. Do not unbind `dwc3-qcom` in that state: it hung.
+- Readings below 100 %, and USB host mode.
