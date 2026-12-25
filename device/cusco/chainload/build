@@ -48,7 +48,7 @@ if [ ! -x "$X/usr/sbin/kexec" ]; then
   A=$(python3 -I "$TOP/tools/alpine-fetch.py" "$V" "$W/dl/apks" busybox-static kexec-tools)
   for a in $A; do tar -xzf "$a" -C "$X" --exclude=.PKGINFO --exclude='.SIGN.*' 2>/dev/null || true; done
 fi
-lib() { readlink -f "$(find "$X/usr/lib" "$X/lib" -name "$1" | head -1)"; }
+lib() { readlink -f "$(find "$X/usr/lib" "$X/lib" -name "$1" | sed -n 1p)"; }
 
 cat > "$D/list2" <<L
 dir /dev 0755 0 0
