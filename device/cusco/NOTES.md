@@ -1,14 +1,51 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Motorola Edge 50 Fusion (cusco) bring-up notes
 
-Notes from one retail Motorola Edge 50 Fusion, newest first: a RAM-only first
-light, and before it the stock facts read over adb without root. No partition
-has been flashed. Unlocking the bootloader wiped `userdata`, as it always
-does. Captures (`getprop`, the partition map, `/proc`, `lsmod`) stay off the
-repository; the facts from them are quoted here, without serial numbers, the
-IMEI or MAC addresses.
+Notes from one retail Motorola Edge 50 Fusion, newest first: bring-up from RAM
+up to the GPU and the panel, and before it the stock facts read over adb
+without root. No partition has been flashed. Unlocking the bootloader wiped
+`userdata`, as it always does. Captures (`getprop`, the partition map,
+`/proc`, `lsmod`) stay off the repository; the facts from them are quoted
+here, without serial numbers, the IMEI or MAC addresses.
 
 [V] = read from the phone or from source. [I] = inference, still to check.
+
+## 2026-12-24 and 25: from USB to the panel, all from RAM
+
+Everything below ran from RAM with `fastboot boot`. No partition was written.
+After each session the phone went back to stock Android on slot A. Plans:
+[GPU](GPU-PLAN.md), [display](DISPLAY-PLAN.md), [battery](BATTERY-PLAN.md).
+
+| Part | State |
+| --- | --- |
+| USB 2.0 | works: a shell over USB. Leave `dma-coherent` out, or DWC3 only reports `unknown endpoint event 0` |
+| Keys | power, volume up and volume down work |
+| UFS | read only, with a kernel that refuses writes: 6 LUNs, 96 partitions, 395 MB at 740 MB/s. The board leaves it disabled |
+| Touch | GT9916 on SPI: four corners, swipes and two fingers |
+| SMMU | on for USB, SPI and GPI |
+| CPU speed | 691-1804 and 691-2208 MHz from the EPSS factory table |
+| GPU | Adreno 710, 295-600 MHz |
+| Display | 1080x2400 at 120 Hz, brightness, DPMS |
+| Omamobile | the desktop runs from RAM, drawn by the GPU |
+
+- [V] The panel is the Tianma one, `tm_vtdr6115`.
+- [V] **Do not touch GPIOs 0-3, 18-21 and 38.** The stock overlay reserves
+  them. An image without 18-21 on the list restarted before USB came up.
+- [V] The touch supply, L28B, runs at 3.0 V, as the stock driver asks. The
+  bootloader leaves it at 3.304 V.
+- [V] Touch coordinates are in sixteenths of a pixel, 17280 x 38400.
+- [V] Without the SMMU, long SPI transfers with DMA restart the phone.
+- [V] The UFS PHY has V4 common and PCS blocks with V5 lanes. The tables of
+  SC7280 would write to the wrong registers.
+- [V] `boot_a`, `dtbo_a`, `recovery_a` and `vendor_boot_a`, read from Linux,
+  match the hashes in `vbmeta_a`.
+- [V] Load the second kernel away from `0x82a00000`, the Wi-Fi firmware's
+  region: `kexec --mem-min=0xc0000000`.
+- Known faults: USB does not come back after the cable is unplugged. No Wi-Fi,
+  sound, modem or battery level yet.
+
+The kernel work is sorted into three stacked branches: board, GPU and
+display. The results above are from the bring-up branch they were made from.
 
 ## 2026-12-24: RAM-only first light
 
@@ -118,7 +155,7 @@ tag `MMI-U2UU34.40-24-7` (same series as this phone's build, but older):
 - [V] Touch: `goodix,gt9916` on SPI (`qupv3_se9_spi`), reset on GPIO 131,
   interrupt on GPIO 65, I/O supply enable on GPIO 126, `avdd` from L28B.
 - [V] The touch node names two panels, `tm_vtdr6115` and `csot_vtdr6115`.
-  Which one this phone has is not known yet.
+  This phone has the first one.
 
 ### cusco and cuscoi
 
@@ -151,11 +188,12 @@ Following CONTRIBUTING.md §5:
 1. Done: factory firmware for this variant kept as the way back. Its files
    match the checksums in its own `flashfile.xml`; a restore is not tested.
 2. Done: a minimal device tree, the owner's unlock and a RAM-only first light.
-3. USB, so the log can be read from a computer instead of the screen. Then
-   buttons.
-4. The storage guard for `sde` and `sdf`, then UFS read-only, still from RAM.
-5. A read-only backup of every partition except `userdata` and `super`
-   (CONTRIBUTING.md §3.3), checked against checksums taken on the phone,
-   before anything is flashed.
+3. Done, from RAM: USB, buttons, UFS read-only, touch, CPU speed, GPU and the
+   display.
+4. The battery level, read through the ADSP ([plan](BATTERY-PLAN.md)). Then
+   Wi-Fi and Bluetooth.
+5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
+   checked against checksums taken on the phone. Restoring it is not tested.
+   Still to do before any write: the storage guard for `sde` and `sdf`.
 6. A CONTRIBUTING.md §3.1 entry, in its own pull request, before any slot B
    write.
