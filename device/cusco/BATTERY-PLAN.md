@@ -72,6 +72,14 @@ The gate passes, at a full battery only. A second run read the battery every
 state went from `Charging` to `Full` with 0 mA. The ADSP ends the charge on its
 own.
 
+### Unplugging the cable
+
+The owner allowed UCSI, which resets the Type-C port through the ADSP. With it,
+and `power/control` of `a600000.usb` set to `auto`, unplugging the cable
+suspends the USB block and plugging it in brings it back, with no script.
+Unplugged, the battery reported `Discharging` at about 449 mA, from 4453 to
+4422 mV in 3 min 20 s at 34.0 C, and `Charging` after.
+
 ## Open questions
 
 - `qrtr` logs `failed to announce new service` once when the ADSP starts. The
@@ -81,4 +89,4 @@ own.
   `soft_connect`, let `dwc3` suspend through runtime PM, resume it and write
   `connect`. `soft_connect` alone is not enough. This belongs in the kernel.
   Do not unbind `dwc3-qcom` in that state: it hung.
-- Readings below 100 % and while discharging.
+- Readings below 100 %.
