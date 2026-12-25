@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Haptics and torch plan (cusco / SM6450, PM7250B and PM6150L)
 
-Status (2026-12-25): **the motor and the torch work**, from RAM, also through
-feedbackd and with the command of the shell's torch tile.
+Status (2026-12-25): **done, from RAM**: feedbackd buzzes and the torch tile of the
+Omamobile desktop turns the torch on and off.
 
 Goal: feedbackd buzzes and the torch tile lights the rear LEDs.
 
@@ -40,13 +40,15 @@ Goal: feedbackd buzzes and the torch tile lights the rear LEDs.
 - [V] The owner felt the pulses and saw the torch light up.
 - [V] feedbackd 0.8.9 finds the motor with its own udev rule. The owner felt a call
   and a message alert.
-- [V] `white:torch` is the name that the shell's tile looks for. The command that
-  the tile runs lit the torch at 300 mA for two seconds and turned it off.
+- [V] `white:torch` is the name that the shell's tile looks for. The owner
+  pressed it in the desktop, running from RAM: on, and off two seconds later.
+- [V] In that desktop D-Bus started feedbackd as the user, and it opened the motor.
+  The owner felt a call and a message alert there too.
 
 ## Open questions
 
-- The tile itself was not pressed: that needs the installed desktop, with a udev
-  rule that lets the user write the brightness.
-- The torch was on for ten seconds in all. Its temperature over minutes, and the
+- The tile needs a udev rule that lets the `video` group write the brightness, as
+  the r8q package has. The test added it by hand; a device package must ship it.
+- The torch was on for a few seconds at a time. Its temperature over minutes, and the
   brightness against stock, are not measured.
 - Whether each of the two channels has an LED of its own.

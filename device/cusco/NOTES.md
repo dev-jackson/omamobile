@@ -33,7 +33,7 @@ After each session the phone went back to stock Android on slot A. Plans:
 | Wi-Fi | WCN3990 on its own processor, the WPSS, with the modem off: scans, connects, as fast as Android on the same 2.4 GHz network |
 | Bluetooth | the same chip, over a UART: scans, also during a Wi-Fi scan, pairs and plays A2DP audio. Needs the WPSS running and the linux-firmware files |
 | Haptics | the PM7250B motor, capped at the stock 2.9 V; feedbackd drives it |
-| Torch | `white:torch`, 300 mA in total, half of stock |
+| Torch | the tile of the desktop turns it on and off; 300 mA in total, half of stock |
 | Omamobile | the desktop runs from RAM, drawn by the GPU |
 
 - [V] The panel is the Tianma one, `tm_vtdr6115`.
