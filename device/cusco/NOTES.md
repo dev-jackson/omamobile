@@ -42,7 +42,8 @@ After each session the phone went back to stock Android on slot A. Plans:
 - [V] Load the second kernel away from `0x82a00000`, the Wi-Fi firmware's
   region: `kexec --mem-min=0xc0000000`.
 - Known faults: USB does not come back after the cable is unplugged. No Wi-Fi,
-  sound, modem or battery level yet.
+  sound or modem yet. The battery level reads, but starting the ADSP for it drops
+  USB.
 
 The kernel work is sorted into three stacked branches: board, GPU and
 display. The results above are from the bring-up branch they were made from.
@@ -190,8 +191,8 @@ Following CONTRIBUTING.md §5:
 2. Done: a minimal device tree, the owner's unlock and a RAM-only first light.
 3. Done, from RAM: USB, buttons, UFS read-only, touch, CPU speed, GPU and the
    display.
-4. The battery level, read through the ADSP ([plan](BATTERY-PLAN.md)). Then
-   Wi-Fi and Bluetooth.
+4. The battery level reads through the ADSP ([plan](BATTERY-PLAN.md)). USB has to
+   survive that start. Then Wi-Fi and Bluetooth.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.

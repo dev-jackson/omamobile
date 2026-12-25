@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Battery plan (cusco / SM6450, PM7250B through the ADSP)
 
-Status (2026-12-25): **planned, nothing built or tested.** The owner allowed
-one step: start the ADSP from RAM with its stock firmware, only to read the
-battery.
+Status (2026-12-25): **Linux reads the battery through the ADSP**, from RAM.
+The USB link drops when the ADSP starts and does not come back, so the values
+were read from the screen. The owner allowed one step: start the ADSP with its
+stock firmware, only to read the battery.
 
 Goal: level, voltage, current, temperature and charging state in
 `/sys/class/power_supply`. Charge control is not part of this plan.
@@ -18,7 +19,15 @@ Goal: level, voltage, current, temperature and charging state in
   Stock votes `cx` and `mx` at level 384 for it.
 - [V] Its firmware is signed and comes from the phone's stock firmware. It is
   not in this repository and must not be published.
-- [I] `qcom_battmgr` should work with the SM8350 variant of its messages.
+- [V] **A fuse picks the firmware.** `adsp_variant` is at byte `0x117` of the
+  QFPROM, bits 2 to 7. It reads 4 on this phone, and stock then loads
+  `adsp2.mdt` instead of `adsp.mdt`. Read it before you load either one.
+- [V] `qcom_battmgr` works with the SM8350 variant of its messages, which has
+  no writable property.
+- [V] Without a vote from Linux on `cx` and `mx`, the ADSP starts. [I] The
+  bootloader leaves them high enough. `rpmhpd` is left out for now: before its
+  sync state it votes the highest level, and after it drops what nobody asks
+  for, such as the display.
 
 ## Design
 
@@ -49,10 +58,22 @@ of Android's values, taken a few minutes apart.
 
 ## Results
 
-None yet.
+Five readings in 24 seconds, on a charger, two minutes after Android:
+
+| Value | Linux | Android |
+| --- | --- | --- |
+| Level | 100 % | 100 % |
+| Voltage | 4477 mV | 4408 mV |
+| Current | 480 to 498 mA | 493 mA |
+| Temperature | 35.0 C | 35.0 C |
+
+The gate passes, at a full battery only. The ADSP stayed up until the planned
+restart, about 90 seconds. Ten minutes, as the runbook asks, are not tested.
 
 ## Open questions
 
-- Does the ADSP need other services (`pd-mapper`, `tqftpserv`) before it
-  starts the charger domain?
-- Does USB stay up when the ADSP takes the Type-C port?
+- `qrtr` logs `failed to announce new service` once when the ADSP starts. The
+  battery works in spite of it.
+- USB drops about half a second after the ADSP starts. [I] It resets the
+  Type-C port. Do not unbind `dwc3-qcom` in that state: it hung.
+- Readings below 100 % and while discharging.
