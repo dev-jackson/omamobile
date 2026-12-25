@@ -76,7 +76,9 @@ own.
 
 The owner allowed UCSI, which resets the Type-C port through the ADSP. With it,
 and `power/control` of `a600000.usb` set to `auto`, unplugging the cable
-suspends the USB block and plugging it in brings it back, with no script.
+suspends the USB block and plugging it in brings it back, with no script. The
+drop when the ADSP starts still needs one: set the USB role to `none` and then
+to `device`.
 Unplugged, the battery reported `Discharging` at about 449 mA, from 4453 to
 4422 mV in 3 min 20 s at 34.0 C, and `Charging` after.
 
