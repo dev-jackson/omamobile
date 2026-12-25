@@ -2,8 +2,8 @@
 # Battery plan (cusco / SM6450, PM7250B through the ADSP)
 
 Status (2026-12-25): **Linux reads the battery through the ADSP**, from RAM.
-The USB link drops when the ADSP starts and does not come back, so the values
-were read from the screen. The owner allowed one step: start the ADSP with its
+The USB link drops when the ADSP starts; a full power cycle of the USB block
+brings it back, from a script for now. The owner allowed one step: start the ADSP with its
 stock firmware, only to read the battery.
 
 Goal: level, voltage, current, temperature and charging state in
@@ -74,6 +74,9 @@ restart, about 90 seconds. Ten minutes, as the runbook asks, are not tested.
 
 - `qrtr` logs `failed to announce new service` once when the ADSP starts. The
   battery works in spite of it.
-- USB drops about half a second after the ADSP starts. [I] It resets the
-  Type-C port. Do not unbind `dwc3-qcom` in that state: it hung.
+- [V] USB drops about half a second after the ADSP starts. [I] It resets the
+  Type-C port. To bring it back: write `disconnect` to the gadget's
+  `soft_connect`, let `dwc3` suspend through runtime PM, resume it and write
+  `connect`. `soft_connect` alone is not enough. This belongs in the kernel.
+  Do not unbind `dwc3-qcom` in that state: it hung.
 - Readings below 100 % and while discharging.

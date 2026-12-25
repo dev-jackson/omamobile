@@ -42,8 +42,8 @@ After each session the phone went back to stock Android on slot A. Plans:
 - [V] Load the second kernel away from `0x82a00000`, the Wi-Fi firmware's
   region: `kexec --mem-min=0xc0000000`.
 - Known faults: USB does not come back after the cable is unplugged. No Wi-Fi,
-  sound or modem yet. The battery level reads, but starting the ADSP for it drops
-  USB.
+  sound or modem yet. Starting the ADSP for the battery drops USB until a script
+  power-cycles it.
 
 The kernel work is sorted into three stacked branches: board, GPU and
 display. The results above are from the bring-up branch they were made from.
