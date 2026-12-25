@@ -30,7 +30,7 @@ After each session the phone went back to stock Android on slot A. Plans:
 | Battery | level, voltage, current, temperature and state, read through the ADSP; tested at 100 % only |
 | USB-C | the port reports its partner and role; USB comes back after the cable is unplugged |
 | Wi-Fi | WCN3990 on its own processor, the WPSS, with the modem off: scans, connects, as fast as Android on the same 2.4 GHz network |
-| Bluetooth | the same chip, over a UART: finds BR/EDR and LE devices, also during a Wi-Fi scan. Needs the WPSS running and the linux-firmware files. Nothing paired yet |
+| Bluetooth | the same chip, over a UART: scans, also during a Wi-Fi scan, pairs and plays A2DP audio. Needs the WPSS running and the linux-firmware files |
 | Omamobile | the desktop runs from RAM, drawn by the GPU |
 
 - [V] The panel is the Tianma one, `tm_vtdr6115`.
@@ -52,7 +52,7 @@ After each session the phone went back to stock Android on slot A. Plans:
   USB role.
 - [V] Bluetooth does not wake up after idle with the firmware from the phone. It
   does with the one of linux-firmware ([plan](BLUETOOTH-PLAN.md)).
-- No sound or modem yet.
+- No speakers, microphone or modem yet.
 
 The kernel work is in six stacked branches of dev-jackson/linux-omamobile:
 [board](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/01-board),
@@ -210,8 +210,8 @@ Following CONTRIBUTING.md §5:
 3. Done, from RAM: USB, buttons, UFS read-only, touch, CPU speed, GPU and the
    display.
 4. Done, from RAM: the battery and the Type-C port ([plan](BATTERY-PLAN.md)).
-   Wi-Fi ([plan](WIFI-PLAN.md)) and a Bluetooth scan
-   ([plan](BLUETOOTH-PLAN.md)) too. Next: Bluetooth pairing and audio.
+   Wi-Fi ([plan](WIFI-PLAN.md)) and Bluetooth
+   ([plan](BLUETOOTH-PLAN.md)) too. Next: haptics and the torch.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.

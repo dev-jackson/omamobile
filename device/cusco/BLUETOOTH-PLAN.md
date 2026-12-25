@@ -1,11 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Bluetooth plan (cusco / SM6450, WCN3990 over UART)
 
-Status (2026-12-25): **the controller starts, wakes up after idle and finds nearby
-devices**, from RAM. The stage stays open: CONTRIBUTING.md asks for pairing and A2DP
-audio, and nothing was paired yet.
+Status (2026-12-25): **the controller scans, pairs and plays A2DP audio**, from RAM.
 
-Goal: `hci0` with its firmware, then a scan. Pairing and audio come later.
+Goal: `hci0` with its firmware, a scan, then pairing and A2DP audio.
 
 [V] = read from the phone or from source. [I] = inference, still to check.
 
@@ -38,6 +36,8 @@ Goal: `hci0` with its firmware, then a scan. Pairing and audio come later.
 3. Set the factory address with `btmgmt public-addr` and power the controller on.
 4. Wait at least five seconds, so that it goes to sleep, and scan. Only count
    devices: keep names and addresses out of the repository.
+5. Pair and play audio only after the owner agrees and names the device. Start at a
+   low volume, with the earbuds off the ears.
 
 ## Results
 
@@ -58,6 +58,11 @@ Goal: `hci0` with its firmware, then a scan. Pairing and audio come later.
   each time, without errors.
 - [V] The clean branch, `cusco-pr/06-bluetooth`, found 10 devices in each of three
   scans, two after idle and one during a Wi-Fi scan, without errors.
+- [V] It paired with the owner's earbuds, with BlueZ 5.88 and BlueALSA 4.3.1, and
+  played test notes over A2DP (SBC, 48 kHz) for about 40 seconds. The owner heard
+  them. No error in the kernel log.
+- [V] The first audio connection was refused, because the earbuds asked for it
+  before the device was marked as trusted. The next one worked.
 - [V] The factory address works.
 
 ## Open questions
@@ -67,4 +72,5 @@ Goal: `hci0` with its firmware, then a scan. Pairing and audio come later.
 - Something has to start the WPSS before `hci_uart` loads.
 - The radio settings of the linux-firmware file are not the phone's own, so range
   and transmit power may differ from stock.
-- Not tested: pairing, audio, traffic, Bluetooth during Wi-Fi traffic, suspend.
+- Not tested: calls (HFP), the microphone, LE devices, long playback, range, audio
+  during Wi-Fi traffic, suspend, and audio from the desktop.
