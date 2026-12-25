@@ -1,9 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Wi-Fi plan (cusco / SM6450, WCN3990 through the WPSS)
 
-Status (2026-12-25): **`wlan0` comes up and scans**, from RAM, with the modem and
-the ADSP off. It also connects and
-carries traffic.
+Status (2026-12-25): **Wi-Fi scans, connects and carries traffic**, from RAM, with
+the modem and the ADSP off.
 
 Goal: a WLAN interface that scans, then one that connects and carries traffic.
 
@@ -69,11 +68,18 @@ Goal: a WLAN interface that scans, then one that connects and carries traffic.
   5 GHz, the strongest at -43 dBm. No firmware crash and no SMMU fault.
 - [V] It joined the owner's WPA network at the first try and got an address by
   DHCP: 10 of 10 pings, 17 ms on average, 94.5 Mbit/s down over 90 MB and
-  73.8 Mbit/s up over 21 MB, at -46 dBm. Not compared with Android yet.
+  73.8 Mbit/s up over 21 MB, at -46 dBm.
+- [V] The clean branch gave 73 Mbit/s down and 28 up. Stock Android, minutes
+  before on the same 2.4 GHz network, gave 54, 9 and 75 Mbit/s down.
+- [V] In ten minutes, 800 pings lost none and the WPSS stayed up.
+- [V] The factory MAC address is in the `utags` partition, as `wifi_mac`. Set
+  with `ip link`, it works; it matches the one that Android uses.
 
 ## Open questions
 
-- The driver finds no MAC address and picks a random one.
+- The driver finds no MAC address and picks a random one. The installed system
+  has to read it from `utags`, read-only.
 - The log repeats `chan info: invalid frequency 0 (idx 41 out of bounds)`.
 - The regulatory domain is the default, US.
 - What GPIO 34, the antenna switch, changes.
+- Not tested: traffic at 5 GHz, Wi-Fi next to the ADSP, and suspend.
