@@ -16,7 +16,8 @@ Everything below ran from RAM with `fastboot boot`. No partition was written.
 After each session the phone went back to stock Android on slot A. Plans:
 [GPU](GPU-PLAN.md), [display](DISPLAY-PLAN.md), [battery](BATTERY-PLAN.md),
 [Wi-Fi](WIFI-PLAN.md), [Bluetooth](BLUETOOTH-PLAN.md),
-[haptics and torch](HAPTICS-TORCH-PLAN.md), [power and thermal](THERMAL-PLAN.md).
+[haptics and torch](HAPTICS-TORCH-PLAN.md), [power and thermal](THERMAL-PLAN.md),
+[CPU idle and UFS power](POWER-PLAN.md).
 
 | Part | State |
 | --- | --- |
@@ -35,6 +36,7 @@ After each session the phone went back to stock Android on slot A. Plans:
 | Haptics | the PM7250B motor, capped at the stock 2.9 V; feedbackd drives it |
 | Torch | the tile of the desktop turns it on and off; 300 mA in total, half of stock |
 | Thermal | 18 zones; heat slows the CPU and the GPU down from 85 C, held at 88 C under load |
+| Idle | the CPUs and the UFS sleep: 1532 to 909 mW with the cable out and the screen on |
 | Omamobile | the desktop runs from RAM, drawn by the GPU |
 
 - [V] The panel is the Tianma one, `tm_vtdr6115`.
@@ -62,6 +64,7 @@ After each session the phone went back to stock Android on slot A. Plans:
   driver. The images from the last battery one to the haptics one had no
   thermal protection
   ([plan](THERMAL-PLAN.md)).
+- [V] The UFS needs its SMMU stream, `0x20`. An image without it hung ([plan](POWER-PLAN.md)).
 - No speakers, microphone or modem yet.
 
 The kernel work is in seven stacked branches of dev-jackson/linux-omamobile:
@@ -72,11 +75,9 @@ The kernel work is in seven stacked branches of dev-jackson/linux-omamobile:
 [Wi-Fi](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/05-wifi),
 [Bluetooth](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/06-bluetooth) and
 [haptics and torch](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/07-haptics-torch).
-They are for reading and testing: not signed off, and `dtbs_check` still asks
-for the USB PHY supplies and for the power domains of the DPU and the RSC.
-The display, battery, Wi-Fi and Bluetooth branches ran on the phone, and so did
-the same tree as the haptics branch. UFS was
-read with an earlier bring-up branch, not with these.
+The board branch is signed off and has its own pull request,
+[linux-omamobile#483](https://github.com/omamobile/linux-omamobile/pull/483), with no
+`dtbs_check` warning. The others are for reading and testing until it lands.
 
 ## 2026-12-24: RAM-only first light
 
@@ -224,7 +225,8 @@ Following CONTRIBUTING.md §5:
 4. Done, from RAM: the battery and the Type-C port ([plan](BATTERY-PLAN.md)).
    Wi-Fi ([plan](WIFI-PLAN.md)), Bluetooth ([plan](BLUETOOTH-PLAN.md)), haptics and
    the torch ([plan](HAPTICS-TORCH-PLAN.md)), power and thermal control
-   ([plan](THERMAL-PLAN.md)) too. Next: CPU idle and UFS power.
+   ([plan](THERMAL-PLAN.md)), CPU idle and UFS power ([plan](POWER-PLAN.md)) too. Next:
+   USB-C and charging.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.
