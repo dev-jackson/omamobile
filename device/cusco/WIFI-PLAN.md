@@ -2,7 +2,8 @@
 # Wi-Fi plan (cusco / SM6450, WCN3990 through the WPSS)
 
 Status (2026-12-25): **`wlan0` comes up and scans**, from RAM, with the modem and
-the ADSP off. Connecting is not tested.
+the ADSP off. It also connects and
+carries traffic.
 
 Goal: a WLAN interface that scans, then one that connects and carries traffic.
 
@@ -66,6 +67,9 @@ Goal: a WLAN interface that scans, then one that connects and carries traffic.
   seconds after the WPSS starts.
 - [V] Two scans found the same five networks, three at 2.4 GHz and two at
   5 GHz, the strongest at -43 dBm. No firmware crash and no SMMU fault.
+- [V] It joined the owner's WPA network at the first try and got an address by
+  DHCP: 10 of 10 pings, 17 ms on average, 94.5 Mbit/s down over 90 MB and
+  73.8 Mbit/s up over 21 MB, at -46 dBm. Not compared with Android yet.
 
 ## Open questions
 
