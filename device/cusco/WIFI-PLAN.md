@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Wi-Fi plan (cusco / SM6450, WCN3990 through the WPSS)
 
-Status (2026-12-25): planned. Nothing has been powered on yet.
+Status (2026-12-25): **`wlan0` comes up and scans**, from RAM, with the modem and
+the ADSP off. Connecting is not tested.
 
 Goal: a WLAN interface that scans, then one that connects and carries traffic.
 
@@ -17,14 +18,16 @@ Goal: a WLAN interface that scans, then one that connects and carries traffic.
 - [V] The WPSS has the PAS id, crash item, SMP2P items and host id of SC7280,
   which mainline supports. Stock votes `cx` and `mx` at level 384 for it, as
   for the ADSP.
-- [V] The firmware shares 12 MiB with Linux at `0x82a00000`.
+- [V] The firmware shares 3 MiB with Linux at `0x82a00000`. The base device tree
+  says 12 MiB, and the board overlay changes it. The stock driver does not
+  reassign that memory, hence `qcom,msa-fixed-perm`.
 - [V] The phone's own `modem_a` holds `wpss.mdt` (WLAN.HL.3.4.3) and the board
   file `bdwlan_cusco_ipa.bin`. They stay private.
 - [V] GPIO 34 drives an antenna switch, low by default.
 
 | Supply | Rail | Stock request |
 | --- | --- | --- |
-| Main logic | PM6450 L11B | enabled at the initial 0.348 V vote; the driver sets no voltage |
+| Main logic | PM6450 L11B | enabled at the initial 0.348 V vote; the driver sets no voltage. Linux votes 0.344 V, the step below |
 | Crystal | PM6150L L1E | 1.8 V |
 | RFA | PM6450 L14B | 1.304 V |
 | Antenna 0 | PM6150L L10E | 3.0 V, up to 3.312 V |
@@ -54,3 +57,19 @@ Goal: a WLAN interface that scans, then one that connects and carries traffic.
 4. Connect, and measure traffic, only after the owner agrees.
 5. Stop and return to Android on a firmware crash loop, an SMMU fault, or if
    the battery passes 45 C.
+
+## Results
+
+- [V] The WPSS starts without votes from Linux on `cx` and `mx`, and ran alone
+  for two minutes. USB stayed up.
+- [V] `ath10k_snoc` reports `WLAN.HL.3.4.3-00488` and creates `wlan0` about five
+  seconds after the WPSS starts.
+- [V] Two scans found the same five networks, three at 2.4 GHz and two at
+  5 GHz, the strongest at -43 dBm. No firmware crash and no SMMU fault.
+
+## Open questions
+
+- The driver finds no MAC address and picks a random one.
+- The log repeats `chan info: invalid frequency 0 (idx 41 out of bounds)`.
+- The regulatory domain is the default, US.
+- What GPIO 34, the antenna switch, changes.
