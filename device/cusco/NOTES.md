@@ -1,13 +1,53 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Motorola Edge 50 Fusion (cusco) bring-up notes
 
-Stage 0: stock facts from one retail Motorola Edge 50 Fusion, read over adb
-without root, newest first. Nothing has been written to the phone. Captures
-(`getprop`, the partition map, `/proc`, `lsmod`) stay off the repository; the
-facts from them are quoted here, without serial numbers, the IMEI or MAC
-addresses.
+Notes from one retail Motorola Edge 50 Fusion, newest first: a RAM-only first
+light, and before it the stock facts read over adb without root. No partition
+has been flashed. Unlocking the bootloader wiped `userdata`, as it always
+does. Captures (`getprop`, the partition map, `/proc`, `lsmod`) stay off the
+repository; the facts from them are quoted here, without serial numbers, the
+IMEI or MAC addresses.
 
 [V] = read from the phone or from source. [I] = inference, still to check.
+
+## 2026-12-24: RAM-only first light
+
+Linux `7.3.0-rc6-cusco-m1+` ran from RAM with `fastboot boot`: 8 of 8 CPUs,
+`MemTotal` 7480288 kB, a text console on the panel and our own init. How to
+build and repeat it: [BRINGUP-M1.md](BRINGUP-M1.md). Everything below was read
+from video of the screen, because there is no USB or serial log yet.
+
+- [V] Motorola's unlock site accepted this phone (`cid` 0x0032, carrier
+  `avaco`). After the unlock, stock Android started again from slot A.
+- [V] `fastboot getvar all`: two slots, `_a` successful, `_b` neither
+  successful nor unbootable with a retry count of 0. `max-download-size` is
+  805306368.
+- [V] The bootloader takes `fastboot boot` with a header v4 image that holds
+  only a kernel. That kernel starts on the bootloader's own device tree, so
+  the image has two stages: the first copies the live memory map into our
+  device tree and starts the second with `kexec`.
+- [V] The framebuffer the bootloader leaves at `0xb8000000` works as a
+  `simple-framebuffer`: 1080x2400, stride 4320, `a8r8g8b8`.
+- [V] **Leave the `qcom,kpss-wdt` watchdog at `0x17410000` off.** With the node
+  on, `qcom_wdt_probe` took a synchronous external abort and the kernel
+  panicked. [I] The hypervisor keeps those registers: the stock device tree
+  has Gunyah nodes. `CONFIG_GUNYAH_WATCHDOG` is the next thing to try.
+- [V] Nothing fed a watchdog, and the phone stayed up for the 60 s of
+  `panic=60`, then for the five minutes of the successful boot.
+- [V] `simpledrm` does not show a panic: its text reaches the screen from a
+  worker, which stops. The screen froze right after `Console: switching to
+  colour frame buffer device`, and the same kernel hid a forced panic in QEMU
+  too. `CONFIG_FB_SIMPLE` draws directly and showed the whole trace.
+- [V] The images have no SCSI, UFS, MMC, NVMe, ATA or MTD driver, and init
+  counted 0 disks.
+
+| Boot | Change | Result |
+| --- | --- | --- |
+| 1 | `simpledrm`, watchdog node on | text, then a frozen screen; restarted after about 10 s |
+| 2 | `FB_SIMPLE`, `panic=60` | the watchdog abort, readable; restarted after 60 s |
+| 3 | watchdog node `reserved` | init ran and counted down from 300 s |
+
+After each boot the phone went back to stock Android on slot A by itself.
 
 ## 2026-12-24: stock facts (read-only, adb, no root)
 
@@ -39,8 +79,8 @@ booted kernel.
 
 ### Partitions
 
-Read from `/dev/block/by-name`. Sizes and slot state come from
-`fastboot getvar all`, not taken yet.
+Read from `/dev/block/by-name`. This bootloader's `getvar all` lists no
+partition sizes.
 
 | LUN | Holds |
 | --- | --- |
@@ -95,8 +135,12 @@ images carry the wrong IDs and firmware. They must not be flashed here.
 
 ## Kernel: what the tree already has
 
-- [V] The published kernel has no `sm6450` or `parrot` device tree by name.
-  The SoC description is the first piece of work, before any board file.
+- [V] The published kernel has no `sm6450` or `parrot` device tree by name. A
+  minimal one, enough for the first light, is on
+  [dev-jackson/linux-omamobile `cusco-m1`](https://github.com/dev-jackson/linux-omamobile/tree/cusco-m1).
+- [V] It has no `sm6450` clock or pin controller driver by name either. USB,
+  storage and the rest of the SoC need them, or need to live with what the
+  bootloader leaves on.
 - [V] `sm4450.dtsi` is there. [I] It may be a useful starting point; its
   clocks, pins and interrupts have not been compared with parrot's.
 
@@ -104,17 +148,14 @@ images carry the wrong IDs and firmware. They must not be flashed here.
 
 Following CONTRIBUTING.md §5:
 
-1. Keep verified factory firmware for this variant as the way back.
-2. `fastboot getvar all`, for partition sizes and slot state. It needs a
-   reboot into the bootloader, which asks the owner first.
-3. A minimal device tree, built offline: CPUs, timer, interrupt controller,
-   framebuffer, USB and buttons. No storage node.
-4. The owner's decision on unlocking the bootloader, which wipes `userdata`.
-5. RAM-only first light with `fastboot boot`, if this bootloader allows it.
-6. A read-only backup of every partition except `userdata` and `super`
-   (CONTRIBUTING.md §3.3), before anything is flashed. A locked phone cannot
-   give it without root, so it needs step 5's RAM boot with the storage guard
-   shown to hold. It belongs after stock's first boot following the unlock,
-   because that boot rewrites the modem's state.
-7. A CONTRIBUTING.md §3.1 entry, in its own pull request, before any slot B
+1. Done: factory firmware for this variant kept as the way back. Its files
+   match the checksums in its own `flashfile.xml`; a restore is not tested.
+2. Done: a minimal device tree, the owner's unlock and a RAM-only first light.
+3. USB, so the log can be read from a computer instead of the screen. Then
+   buttons.
+4. The storage guard for `sde` and `sdf`, then UFS read-only, still from RAM.
+5. A read-only backup of every partition except `userdata` and `super`
+   (CONTRIBUTING.md §3.3), checked against checksums taken on the phone,
+   before anything is flashed.
+6. A CONTRIBUTING.md §3.1 entry, in its own pull request, before any slot B
    write.
