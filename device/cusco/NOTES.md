@@ -2,7 +2,7 @@
 # Motorola Edge 50 Fusion (cusco) bring-up notes
 
 Notes from one retail Motorola Edge 50 Fusion, newest first: bring-up from RAM
-up to the haptics and torch, and before it the stock facts read over adb
+up to sensors and audio, and before it the stock facts read over adb
 without root. No partition has been flashed. Unlocking the bootloader wiped
 `userdata`, as it always does. Captures (`getprop`, the partition map,
 `/proc`, `lsmod`) stay off the repository; the facts from them are quoted
@@ -10,7 +10,7 @@ here, without serial numbers, the IMEI or MAC addresses.
 
 [V] = read from the phone or from source. [I] = inference, still to check.
 
-## 2026-12-24 and 25: from USB to haptics and torch, all from RAM
+## 2026-12-24 and 25: from USB to sensors and audio, all from RAM
 
 Everything below ran from RAM with `fastboot boot`. No partition was written.
 After each session the phone went back to stock Android on slot A. Plans:
@@ -18,7 +18,8 @@ After each session the phone went back to stock Android on slot A. Plans:
 [Wi-Fi](WIFI-PLAN.md), [Bluetooth](BLUETOOTH-PLAN.md),
 [haptics and torch](HAPTICS-TORCH-PLAN.md), [power and thermal](THERMAL-PLAN.md),
 [CPU idle and UFS power](POWER-PLAN.md),
-[USB-C and charging](USB-C-PLAN.md), [suspend](SUSPEND-PLAN.md).
+[USB-C and charging](USB-C-PLAN.md), [suspend](SUSPEND-PLAN.md),
+[sensors](SENSORS-PLAN.md), [audio](AUDIO-PLAN.md).
 
 | Part | State |
 | --- | --- |
@@ -40,6 +41,8 @@ After each session the phone went back to stock Android on slot A. Plans:
 | Thermal | 18 zones; heat slows the CPU and the GPU down from 85 C, held at 88 C under load |
 | Idle | the CPUs and the UFS sleep: 1532 to 909 mW with the cable out and the screen on |
 | Suspend | s2idle: sleeps and wakes on Power, 6 of 6, 3 of them with the display, touch and battery loaded. Deep sleep is not tested; Linux picks it by default, so boot with `mem_sleep_default=s2idle` |
+| Sensors | accelerometer, gyroscope, compass, light and proximity, through the ADSP; the screen rotates by itself |
+| Audio | testing: both speakers, the earpiece mode and both microphones work. There is no speaker protection, so the driver caps the volume at -30 dB. Wired headphones are not described |
 | Omamobile | the desktop runs from RAM, drawn by the GPU |
 
 - [V] The panel is the Tianma one, `tm_vtdr6115`.
@@ -68,17 +71,22 @@ After each session the phone went back to stock Android on slot A. Plans:
   thermal protection
   ([plan](THERMAL-PLAN.md)).
 - [V] The UFS needs its SMMU stream, `0x20`. An image without it hung ([plan](POWER-PLAN.md)).
-- No speakers, microphone or modem yet.
+- [V] A hand-picked desktop image needs `socat`: it is on Omarchy's package list, but
+  no package depends on it. Without it the volume indicator never shows and Power
+  fails to turn the screen off.
+- No modem yet.
 
-The kernel work is in eight stacked branches of dev-jackson/linux-omamobile:
+The kernel work is in ten stacked branches of dev-jackson/linux-omamobile:
 [board](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/01-board),
 [GPU](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/02-gpu),
 [display](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/03-display),
 [battery](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/04-battery),
 [Wi-Fi](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/05-wifi),
 [Bluetooth](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/06-bluetooth),
-[haptics and torch](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/07-haptics-torch) and
-[suspend](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/08-suspend).
+[haptics and torch](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/07-haptics-torch),
+[suspend](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/08-suspend),
+[sensors](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/09-sensors) and
+[audio](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/10-audio).
 The board branch is signed off and has its own pull request,
 [linux-omamobile#483](https://github.com/omamobile/linux-omamobile/pull/483), with no
 `dtbs_check` warning. The others are for reading and testing until it lands.
