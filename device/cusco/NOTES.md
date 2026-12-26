@@ -17,7 +17,8 @@ After each session the phone went back to stock Android on slot A. Plans:
 [GPU](GPU-PLAN.md), [display](DISPLAY-PLAN.md), [battery](BATTERY-PLAN.md),
 [Wi-Fi](WIFI-PLAN.md), [Bluetooth](BLUETOOTH-PLAN.md),
 [haptics and torch](HAPTICS-TORCH-PLAN.md), [power and thermal](THERMAL-PLAN.md),
-[CPU idle and UFS power](POWER-PLAN.md).
+[CPU idle and UFS power](POWER-PLAN.md),
+[USB-C and charging](USB-C-PLAN.md).
 
 | Part | State |
 | --- | --- |
@@ -31,6 +32,7 @@ After each session the phone went back to stock Android on slot A. Plans:
 | Display | 1080x2400 at 120 Hz, brightness, DPMS |
 | Battery | level, voltage, current, temperature and state, read through the ADSP, at 94 to 100 % |
 | USB-C | the port reports its partner and role; USB comes back after the cable is unplugged |
+| Charging | testing: a 5 V charge ends by itself at 100 % and replug works 5 of 5; the ADSP controls it. Fast charging, the host role and a hot or cold battery are not tested |
 | Wi-Fi | WCN3990 on its own processor, the WPSS, with the modem off: scans, connects, as fast as Android on the same 2.4 GHz network |
 | Bluetooth | the same chip, over a UART: scans, also during a Wi-Fi scan, pairs and plays A2DP audio. Needs the WPSS running and the linux-firmware files |
 | Haptics | the PM7250B motor, capped at the stock 2.9 V; feedbackd drives it |
@@ -225,8 +227,8 @@ Following CONTRIBUTING.md §5:
 4. Done, from RAM: the battery and the Type-C port ([plan](BATTERY-PLAN.md)).
    Wi-Fi ([plan](WIFI-PLAN.md)), Bluetooth ([plan](BLUETOOTH-PLAN.md)), haptics and
    the torch ([plan](HAPTICS-TORCH-PLAN.md)), power and thermal control
-   ([plan](THERMAL-PLAN.md)), CPU idle and UFS power ([plan](POWER-PLAN.md)) too. Next:
-   USB-C and charging.
+   ([plan](THERMAL-PLAN.md)), CPU idle and UFS power ([plan](POWER-PLAN.md)), USB-C and
+   5 V charging ([plan](USB-C-PLAN.md)) too. Next: suspend.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.
