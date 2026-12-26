@@ -18,7 +18,7 @@ After each session the phone went back to stock Android on slot A. Plans:
 [Wi-Fi](WIFI-PLAN.md), [Bluetooth](BLUETOOTH-PLAN.md),
 [haptics and torch](HAPTICS-TORCH-PLAN.md), [power and thermal](THERMAL-PLAN.md),
 [CPU idle and UFS power](POWER-PLAN.md),
-[USB-C and charging](USB-C-PLAN.md).
+[USB-C and charging](USB-C-PLAN.md), [suspend](SUSPEND-PLAN.md).
 
 | Part | State |
 | --- | --- |
@@ -39,6 +39,7 @@ After each session the phone went back to stock Android on slot A. Plans:
 | Torch | the tile of the desktop turns it on and off; 300 mA in total, half of stock |
 | Thermal | 18 zones; heat slows the CPU and the GPU down from 85 C, held at 88 C under load |
 | Idle | the CPUs and the UFS sleep: 1532 to 909 mW with the cable out and the screen on |
+| Suspend | s2idle: sleeps and wakes on Power, 6 of 6, 3 of them with the display, touch and battery loaded. Deep sleep is not tested; Linux picks it by default, so boot with `mem_sleep_default=s2idle` |
 | Omamobile | the desktop runs from RAM, drawn by the GPU |
 
 - [V] The panel is the Tianma one, `tm_vtdr6115`.
@@ -69,14 +70,15 @@ After each session the phone went back to stock Android on slot A. Plans:
 - [V] The UFS needs its SMMU stream, `0x20`. An image without it hung ([plan](POWER-PLAN.md)).
 - No speakers, microphone or modem yet.
 
-The kernel work is in seven stacked branches of dev-jackson/linux-omamobile:
+The kernel work is in eight stacked branches of dev-jackson/linux-omamobile:
 [board](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/01-board),
 [GPU](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/02-gpu),
 [display](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/03-display),
 [battery](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/04-battery),
 [Wi-Fi](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/05-wifi),
-[Bluetooth](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/06-bluetooth) and
-[haptics and torch](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/07-haptics-torch).
+[Bluetooth](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/06-bluetooth),
+[haptics and torch](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/07-haptics-torch) and
+[suspend](https://github.com/dev-jackson/linux-omamobile/tree/cusco-pr/08-suspend).
 The board branch is signed off and has its own pull request,
 [linux-omamobile#483](https://github.com/omamobile/linux-omamobile/pull/483), with no
 `dtbs_check` warning. The others are for reading and testing until it lands.
@@ -228,7 +230,8 @@ Following CONTRIBUTING.md §5:
    Wi-Fi ([plan](WIFI-PLAN.md)), Bluetooth ([plan](BLUETOOTH-PLAN.md)), haptics and
    the torch ([plan](HAPTICS-TORCH-PLAN.md)), power and thermal control
    ([plan](THERMAL-PLAN.md)), CPU idle and UFS power ([plan](POWER-PLAN.md)), USB-C and
-   5 V charging ([plan](USB-C-PLAN.md)) too. Next: suspend.
+   5 V charging ([plan](USB-C-PLAN.md)), s2idle ([plan](SUSPEND-PLAN.md)) too. Next: audio
+   and sensors.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.
