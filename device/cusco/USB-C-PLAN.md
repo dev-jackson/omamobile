@@ -64,4 +64,4 @@ All on the USB port of a computer, at 5 V.
 - Fast charging: stock allows up to 68 W; there was no wall charger.
 - The host role: there was no USB-C accessory or adapter. The port reports both roles.
 - Charging with a hot or a cold battery.
-- Charging while the phone sleeps: that is the next stage.
+- Charging while the phone sleeps.
