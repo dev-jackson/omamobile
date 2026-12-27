@@ -47,5 +47,6 @@ Goal: services online, auto-rotate.
 - Not tested: automatic brightness, the screen going off near the ear, and the calibration of
   the compass.
 - `omamobile-device-cusco` has the services, and `tools/extract-sensor-data-cusco`
-  collects the files. The desktop service read all four sensors on the phone. Not
-  tested on the phone: the units starting by themselves, and the shared rotator.
+  collects the files. [V] On the phone both units started by themselves with the ADSP,
+  the four sensors answered before and after a sleep, and the shared rotator turned
+  the screen with the phone.
