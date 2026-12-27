@@ -69,6 +69,8 @@ top rate.
 - [V] The factory calibration takes the difference between pixels of one colour at 50 MP from
   about 2.5 % to under 0.1 %.
 - [V] The GPU draws the previews of the main and front cameras at 30.
+- [V] A 10 s video from the app has 1080p picture and stereo sound from the phone's own
+  microphones.
 
 ## Known limits
 
@@ -77,8 +79,8 @@ top rate.
   depending on the camera.
 - Autofocus picks a random position on a flat, dark subject: the sharpness hardly changes
   over the scan.
-- The camera app offers no button for the ultrawide, because its zoom is 0.68 and the app
-  expects one near 0.5. Changing lens by zooming was not tested; the photos were taken with
+- The camera app 0.3.3 offers no button for the ultrawide, because its zoom is 0.68 and the
+  app expects one near 0.5. Changing lens by zooming was not tested; the photos were taken with
   a lens table that opens it directly.
 - The colours are not calibrated. The main camera borrows the matrices of another sensor.
 - The front camera gives 8 MP: the GPL sources have no table for 32 MP.
@@ -87,5 +89,5 @@ top rate.
 - The phase detection pixels, the flash and hardware video encoding are not used.
 - At 50 MP the mean signal drops by about a third when the calibration is loaded. The reason
   is not known.
-- Not tested: video with the real microphones, 60 or 240 through the app, and long
+- Not tested: 60 or 240 through the app, and long
   recordings.
