@@ -67,8 +67,9 @@ The later ones, with the final panel driver (kernel `7.3.0-rc6-cusco-fp14+`):
 
 ## Known problems
 
-- One start of the desktop from RAM ended in an unexplained restart after about
-  three minutes, before the fingerprint service was started.
+- One start from RAM stopped answering when the test image handed over to the
+  desktop, and the phone restarted. The desktop and the fingerprint service had
+  not started. The cause is not known.
 - After s2idle the enrolled finger unlocked on the third touch. Tried once.
 - There may be a flash when a finger is read at low brightness. Not confirmed.
 - The rejection of the right finger after 5 failures was confirmed by the owner
