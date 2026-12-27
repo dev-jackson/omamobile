@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+pkgname=omamobile-device-cusco
+pkgver=$(cat "${startdir:-.}/version")
+pkgrel=1
+pkgdesc="Omamobile support for the Motorola Edge 50 Fusion (cusco): storage guard, USB networking, factory radio addresses, torch, sound, cameras and sleep"
+arch=(aarch64)
+url="https://github.com/omamobile/omamobile"
+license=(MIT BSD-3-Clause)
+depends=(bash bluez-utils coreutils iproute2 networkmanager omamobile-keyring systemd)
+provides=(omamobile-device)
+conflicts=(omamobile-device)
+backup=(etc/pacman.d/omamobile-mirrorlist)
+install=omamobile-device-cusco.install
+makedepends=(gcc)
+
+build() {
+  "$startdir/build" "$srcdir/build"
+}
+
+check() {
+  "$startdir/test/all"
+}
+
+package() {
+  "$startdir/install" "$pkgdir" "$srcdir/build"
+}
