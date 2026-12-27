@@ -36,7 +36,8 @@ Goal: a fix. Calls and data come later.
 
 1. Boot from RAM a kernel without storage drivers.
 2. Copy into RAM the modem and IPA firmware, the contents of `fsg_a`, and the four partition
-   copies, all taken from the phone earlier. Create `/var/lib/tqftpserv`.
+   copies, all taken from the phone, the partition copies after its last stock Android boot.
+   Create `/var/lib/tqftpserv`.
 3. Load `rmtfs_mem` and `ipa`, and wait for `IPA driver setup completed successfully`.
 4. Write `disabled` to the `recovery` file of the modem's remoteproc.
 5. Start `rmtfs -r -o <directory>` and `tqftpserv`, then the modem.
@@ -53,7 +54,9 @@ Goal: a fix. Calls and data come later.
   estimate; the position was not compared with a map.
 - [V] Indoors, the first try of the day gave a position in seconds and later ones gave none.
   [I] The first one used satellite data that Android had left behind.
-- [V] The four partition copies keep their checksums after the run.
+- [V] The four partition copies keep their checksums after the run. `rmtfs -r` makes sure of
+  that: it keeps the modem's writes in its own memory and drops them. What the modem tried to
+  store was not recorded.
 
 ## Open questions
 
