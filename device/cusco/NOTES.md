@@ -248,9 +248,9 @@ Following CONTRIBUTING.md §5:
    the torch ([plan](HAPTICS-TORCH-PLAN.md)), power and thermal control
    ([plan](THERMAL-PLAN.md)), CPU idle and UFS power ([plan](POWER-PLAN.md)), USB-C and
    5 V charging ([plan](USB-C-PLAN.md)), s2idle ([plan](SUSPEND-PLAN.md)), sensors
-   ([plan](SENSORS-PLAN.md)), audio ([plan](AUDIO-PLAN.md)), NFC ([plan](NFC-PLAN.md)) and
-   GNSS through the modem ([plan](MODEM-PLAN.md)) and the cameras
-   ([plan](CAMERA-PLAN.md)) too. Next: the fingerprint reader.
+   ([plan](SENSORS-PLAN.md)), audio ([plan](AUDIO-PLAN.md)), NFC ([plan](NFC-PLAN.md)), GNSS
+   through the modem ([plan](MODEM-PLAN.md)), the cameras ([plan](CAMERA-PLAN.md)) and the
+   fingerprint reader ([plan](FINGERPRINT-PLAN.md)) too.
 5. Done: a read-only copy of every partition except `userdata` and `ramdump`,
    checked against checksums taken on the phone. Restoring it is not tested.
    Still to do before any write: the storage guard for `sde` and `sdf`.
