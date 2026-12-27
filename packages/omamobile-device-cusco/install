@@ -10,8 +10,8 @@ put() { install -Dm644 "$1" "$destination/$2"; }
 for file in bin/*; do install -Dm755 "$file" "$destination/usr/bin/${file##*/}"; done
 install -Dm755 "$build/reboot-to" "$destination/usr/bin/reboot-to"
 for file in vendor/udev/rules.d/*; do put "$file" "usr/lib/udev/rules.d/${file##*/}"; done
-# Nothing is enabled here: udev starts the address units when a radio appears
-for file in vendor/systemd/system/*; do put "$file" "usr/lib/systemd/system/${file##*/}"; done
+# Nothing is enabled here: udev starts the units when their hardware appears
+for file in vendor/systemd/system/*.service; do put "$file" "usr/lib/systemd/system/${file##*/}"; done
 put vendor/systemd/sleep.conf.d/10-omamobile.conf usr/lib/systemd/sleep.conf.d/10-omamobile.conf
 put vendor/systemd/logind.conf.d/10-omamobile-power-key.conf usr/lib/systemd/logind.conf.d/10-omamobile-power-key.conf
 put vendor/systemd/network/20-usb-gadget.network usr/lib/systemd/network/20-usb-gadget.network

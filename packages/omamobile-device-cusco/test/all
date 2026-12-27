@@ -9,11 +9,12 @@ root=$tmp/root
 ./build "$tmp/build"
 ./install "$root" "$tmp/build"
 
-for file in usr/bin/reboot-to usr/bin/omamobile-setup-system usr/bin/omamobile-cusco-address; do
+for file in usr/bin/reboot-to usr/bin/omamobile-setup-system usr/bin/omamobile-cusco-address usr/bin/omamobile-cusco-sensor-proxy; do
   [[ -x $root/$file ]] || fail "$file"
 done
 [[ -f $(readlink -f "$root/usr/share/alsa/ucm2/conf.d/sm6450/Motorola-cusco.conf") ]] || fail "the sound card's link has a target"
 grep -qx MemorySleepMode=s2idle "$root/usr/lib/systemd/sleep.conf.d/10-omamobile.conf" || fail "suspend to idle"
+! grep -rq "^BusName=net.hadess.SensorProxy" "$root/usr/lib/systemd/system" || fail "the shared unit owns the bus name"
 [[ -z $(find "$root" -name '*.wants') ]] || fail "nothing is enabled at boot"
 grep -qx BOOT_METHOD=ram-only "$root/usr/share/omamobile/device.conf" || fail "the descriptor is RAM only"
 echo "ok - staging"
@@ -75,4 +76,5 @@ for arguments in "" "wifi" "wifi eth0" "wifi wlan0/../x" "bluetooth wlan0" "othe
   if address $arguments; then fail "refused: '$arguments'"; fi
 done
 echo "ok - anything unexpected leaves the radio as it is"
+test/sensors.sh
 echo "omamobile-device-cusco: ok"

@@ -6,12 +6,15 @@ pkgdesc="Omamobile support for the Motorola Edge 50 Fusion (cusco): storage guar
 arch=(aarch64)
 url="https://github.com/omamobile/omamobile"
 license=(MIT BSD-3-Clause)
-depends=(bash bluez-utils coreutils iproute2 networkmanager omamobile-keyring systemd)
+depends=(bash bluez-utils coreutils iproute2 networkmanager omamobile-keyring omamobile-sensors systemd)
+optdepends=('hexagonrpc: serve the sensor files to the ADSP'
+            'libssc: read the sensors and rotate the screen')
 provides=(omamobile-device)
 conflicts=(omamobile-device)
 backup=(etc/pacman.d/omamobile-mirrorlist)
 install=omamobile-device-cusco.install
 makedepends=(gcc)
+checkdepends=(dbus python-gobject)
 
 build() {
   "$startdir/build" "$srcdir/build"
