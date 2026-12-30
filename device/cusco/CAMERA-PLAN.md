@@ -26,7 +26,8 @@ The main camera also records video.
   was running, which then failed. They all use the top rate now.
 - [V] The GPU only imports rows that are a multiple of 64 bytes. The raw path follows the
   row size in line mode and ignores it in frame mode.
-- [V] The register tables come from Motorola's GPL sources, without their stream-on entry:
+- [V] The register tables come from Motorola's GPL sources (the MediaTek drivers in
+  `MotorolaMobilityLLC/vendor-mediatek-kernel_modules-mtkcam`), without their stream-on entry:
   it started the sensor early and gave a mirrored first picture under load.
 - [V] `rotation` is 90 on the three. Checked with the phone held upright.
 
